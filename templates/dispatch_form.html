@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Dispatch Form</title>
+
+    <style>
+
+        body{
+            font-family: Arial;
+            margin: 40px;
+        }
+
+        input, select{
+            width: 300px;
+            padding: 10px;
+            margin-top: 10px;
+        }
+
+        button{
+            padding: 10px 20px;
+            margin-top: 20px;
+        }
+
+    </style>
+
+</head>
+<body>
+
+<h1>Dispatch Management</h1>
+
+<form method="POST">
+
+    <label>Dispatch Type</label>
+
+    <br>
+
+    <select name="dispatch_type" required>
+
+        <option value="">Select</option>
+
+        <option value="Invoice">Invoice</option>
+
+        <option value="Delivery Challan">Delivery Challan</option>
+
+        <option value="RGP">RGP</option>
+
+        <option value="NRGP">NRGP</option>
+
+    </select>
+
+    <br>
+
+    <input type="text" name="customer_name" placeholder="Customer Name" required>
+
+    <br>
+
+    <input type="text" name="sku" placeholder="SKU" required>
+
+    <br>
+
+    <input type="number" name="quantity" placeholder="Quantity" required>
+
+    <br>
+
+    <input type="text" name="vehicle_no" placeholder="Vehicle Number">
+
+    <br>
+
+    <input type="text" name="transporter" placeholder="Transporter Name">
+
+    <br>
+
+    <button type="submit">
+
+        Generate Document
+
+    </button>
+
+</form>
+
+</body>
+</html>

@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Outward Entry — WMS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #0d0f14; --surface: #13161e; --surface2: #1a1e2a;
+      --border: #252938; --accent: #e8ff47; --danger: #ff4d6d;
+      --text: #e8eaf0; --muted: #6b7280;
+      --font-head: 'Syne', sans-serif; --font-mono: 'DM Mono', monospace;
+    }
+    body { background: var(--bg); color: var(--text); font-family: var(--font-head); min-height: 100vh; }
+
+    nav {
+      background: var(--surface); border-bottom: 1px solid var(--border);
+      padding: 0 2rem; display: flex; align-items: center; gap: 2rem;
+      height: 60px; position: sticky; top: 0; z-index: 100;
+    }
+    .nav-brand { font-size: 0.95rem; font-weight: 800; letter-spacing: 0.1em; color: var(--accent); text-decoration: none; text-transform: uppercase; }
+    nav a { color: var(--muted); text-decoration: none; font-size: 0.8rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; padding: 0.3rem 0.75rem; border-radius: 6px; transition: color 0.2s, background 0.2s; }
+    nav a:hover { color: var(--text); background: var(--surface2); }
+
+    .page { max-width: 520px; margin: 0 auto; padding: 3rem 2rem; }
+
+    .back-link { display: inline-flex; align-items: center; gap: 0.4rem; color: var(--muted); text-decoration: none; font-size: 0.8rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 2rem; transition: color 0.2s; }
+    .back-link:hover { color: var(--text); }
+
+    .type-badge {
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      background: rgba(255,77,109,0.12); color: var(--danger);
+      border: 1px solid rgba(255,77,109,0.25);
+      border-radius: 20px; padding: 0.3rem 0.8rem;
+      font-size: 0.72rem; font-weight: 700; letter-spacing: 0.1em;
+      text-transform: uppercase; margin-bottom: 1rem;
+    }
+    .type-badge::before { content: '↑'; font-size: 0.9rem; }
+
+    h1 { font-size: 2rem; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 0.4rem; }
+    .subtitle { color: var(--muted); font-size: 0.88rem; margin-bottom: 2.5rem; }
+
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 2rem; }
+
+    .form-group { margin-bottom: 1.4rem; }
+    label { display: block; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.5rem; }
+    input {
+      width: 100%; background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 8px; color: var(--text); font-family: var(--font-mono);
+      font-size: 0.95rem; padding: 0.75rem 1rem; outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    input::placeholder { color: var(--muted); }
+    input:focus { border-color: var(--danger); box-shadow: 0 0 0 3px rgba(255,77,109,0.08); }
+
+    .divider { border: none; border-top: 1px solid var(--border); margin: 1.8rem 0; }
+
+    .btn {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      padding: 0.8rem 1.8rem; border-radius: 8px; border: none;
+      font-family: var(--font-head); font-weight: 700; font-size: 0.9rem;
+      letter-spacing: 0.04em; cursor: pointer; transition: opacity 0.15s, transform 0.1s;
+      width: 100%; justify-content: center;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-danger:hover { opacity: 0.9; }
+
+    .warn-note {
+      background: rgba(255,77,109,0.06); border: 1px solid rgba(255,77,109,0.2);
+      border-radius: 8px; padding: 0.75rem 1rem;
+      font-size: 0.8rem; color: var(--danger); margin-bottom: 1.5rem;
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a href="/" class="nav-brand">⬡ WMS</a>
+  <a href="/add_product">Add Product</a>
+  <a href="/products">Products</a>
+  <a href="/inward">Inward</a>
+  <a href="/outward">Outward</a>
+</nav>
+
+<div class="page">
+  <a href="/" class="back-link">← Dashboard</a>
+
+  <div class="type-badge">Outward</div>
+  <h1>Stock Dispatch</h1>
+  <p class="subtitle">Record items leaving the warehouse for dispatch</p>
+
+  <div class="card">
+    <div class="warn-note">⚠ This will deduct stock. Verify the quantity before confirming.</div>
+    <form method="POST">
+      <div class="form-group">
+        <label for="sku">SKU</label>
+        <input type="text" id="sku" name="sku" placeholder="e.g. PRD-001" required>
+      </div>
+
+      <div class="form-group">
+        <label for="quantity">Quantity Dispatched</label>
+        <input type="number" id="quantity" name="quantity" placeholder="0" min="1" required>
+      </div>
+
+      <hr class="divider">
+
+      <button type="submit" class="btn btn-danger">↑ Dispatch Stock</button>
+    </form>
+  </div>
+</div>
+
+</body>
+</html>

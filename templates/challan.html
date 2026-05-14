@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Delivery Challan — {{ document_number }}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Source+Sans+3:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --green:  #2e7d32;
+      --green2: #43a047;
+      --green3: #c8e6c9;
+      --navy:   #0f2044;
+      --mid:    #2b5fb3;
+      --accent: #c8960c;
+      --light:  #f1f8f1;
+      --rule:   #c8e0c8;
+      --text:   #1a2e1a;
+      --muted:  #5a726a;
+      --white:  #ffffff;
+      --head:   'Playfair Display', serif;
+      --body:   'Source Sans 3', sans-serif;
+    }
+
+    body {
+      background: #cddacd;
+      font-family: var(--body);
+      color: var(--text);
+      padding: 2rem;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .challan {
+      background: var(--white);
+      width: 100%;
+      max-width: 820px;
+      box-shadow: 0 8px 40px rgba(15,45,15,0.16);
+      border-radius: 2px;
+      overflow: hidden;
+      border: 1.5px solid var(--rule);
+    }
+
+    /* ── TOP HEADER ── */
+    .ch-header {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      align-items: center;
+      padding: 1.4rem 2rem 1rem;
+      border-bottom: 3px solid var(--green);
+      gap: 1.5rem;
+    }
+    .logo-box {
+      background: var(--white);
+      border: 1.5px solid var(--rule);
+      border-radius: 10px;
+      padding: 0.5rem 0.7rem;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .header-right { display: flex; flex-direction: column; align-items: flex-end; }
+    .ch-title {
+      font-family: var(--head);
+      font-size: 2rem;
+      font-weight: 900;
+      color: var(--green);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      line-height: 1;
+    }
+    .ch-number {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 0.3rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+    }
+    .ch-number span { color: var(--green2); font-weight: 700; }
+
+    /* ── COMPANY STRIP ── */
+    .company-strip {
+      background: var(--light);
+      border-bottom: 1px solid var(--rule);
+      padding: 0.9rem 2rem;
+      display: flex; gap: 2.5rem; flex-wrap: wrap; align-items: flex-start;
+    }
+    .co-name { font-family: var(--head); font-size: 1.1rem; font-weight: 700; color: var(--green); }
+    .co-detail { font-size: 0.78rem; color: var(--muted); line-height: 1.65; }
+    .co-detail strong { color: var(--text); font-weight: 600; }
+
+    /* ── GREEN META BAND ── */
+    .meta-band {
+      background: var(--green);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+    }
+    .meta-cell {
+      padding: 0.5rem 1.2rem;
+      border-right: 1px solid rgba(255,255,255,0.2);
+    }
+    .meta-cell:last-child { border-right: none; }
+    .meta-key {
+      font-size: 0.62rem; font-weight: 700; letter-spacing: 0.12em;
+      text-transform: uppercase; color: rgba(255,255,255,0.65);
+      margin-bottom: 0.1rem;
+    }
+    .meta-val { font-size: 0.88rem; font-weight: 700; color: #ffffff; }
+
+    /* ── SUB META ROW (Bill To + Challan info) ── */
+    .sub-meta {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border-bottom: 1px solid var(--rule);
+    }
+    .sub-meta-left {
+      padding: 1.1rem 2rem;
+      border-right: 1px solid var(--rule);
+    }
+    .sub-meta-right { padding: 1.1rem 2rem; }
+    .sm-title {
+      font-size: 0.62rem; font-weight: 700; letter-spacing: 0.1em;
+      text-transform: uppercase; color: var(--green2);
+      border-bottom: 1px solid var(--rule); padding-bottom: 0.3rem;
+      margin-bottom: 0.6rem;
+    }
+    .sm-row { display: flex; font-size: 0.82rem; margin-bottom: 0.25rem; }
+    .sm-row .lbl { color: var(--muted); min-width: 110px; font-weight: 600; font-size: 0.76rem; }
+    .sm-row .val { color: var(--text); font-weight: 600; }
+    .sm-row.name-row .val { font-size: 0.95rem; font-weight: 700; color: var(--green); }
+
+    /* ── ITEMS TABLE ── */
+    .table-wrap { padding: 0 2rem 1.2rem; }
+    .items-table {
+      width: 100%; border-collapse: collapse;
+      margin-top: 1.2rem; font-size: 0.82rem;
+      border: 1px solid var(--rule);
+    }
+    .items-table thead tr { background: var(--green2); color: #fff; }
+    .items-table thead th {
+      padding: 0.55rem 0.75rem;
+      font-size: 0.65rem; font-weight: 700;
+      letter-spacing: 0.08em; text-transform: uppercase;
+      text-align: left; border-right: 1px solid rgba(255,255,255,0.2);
+    }
+    .items-table thead th:last-child { border-right: none; }
+    .items-table thead th.right { text-align: right; }
+
+    .items-table tbody tr { border-bottom: 1px solid var(--rule); }
+    .items-table tbody tr:nth-child(even) { background: var(--light); }
+    .items-table tbody td {
+      padding: 0.65rem 0.75rem;
+      border-right: 1px solid var(--rule);
+      vertical-align: middle;
+    }
+    .items-table tbody td:last-child { border-right: none; }
+    .items-table tbody td.right { text-align: right; }
+    .items-table tbody td.center { text-align: center; }
+    .items-table tfoot tr { background: var(--green3); }
+    .items-table tfoot td {
+      padding: 0.55rem 0.75rem;
+      font-weight: 700; font-size: 0.82rem;
+      border-right: 1px solid var(--rule);
+      color: var(--green);
+    }
+
+    .sku-chip {
+      display: inline-block;
+      background: #fff; border: 1px solid var(--rule);
+      border-radius: 3px; padding: 0.05rem 0.45rem;
+      font-size: 0.76rem; font-weight: 700; color: var(--navy);
+      font-family: 'Courier New', monospace;
+    }
+
+    /* ── TRANSPORT + TOTALS ── */
+    .bottom-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      border-top: 1px solid var(--rule);
+      margin: 0 2rem 1.5rem;
+    }
+    .transport-box { padding: 1rem 1rem 1rem 0; border-right: 1px solid var(--rule); }
+    .totals-box { padding: 1rem 0 1rem 1.2rem; }
+
+    .box-title {
+      font-size: 0.62rem; font-weight: 700; letter-spacing: 0.1em;
+      text-transform: uppercase; color: var(--green2);
+      margin-bottom: 0.6rem; padding-bottom: 0.3rem;
+      border-bottom: 1px solid var(--rule);
+    }
+    .tr-row { display: flex; justify-content: space-between; padding: 0.28rem 0; font-size: 0.82rem; border-bottom: 1px dashed var(--rule); }
+    .tr-row:last-child { border-bottom: none; }
+    .tr-row .lbl { color: var(--muted); font-size: 0.74rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }
+    .tr-row .val { font-weight: 700; color: var(--text); }
+
+    .tot-row { display: flex; justify-content: space-between; padding: 0.3rem 0.6rem; font-size: 0.83rem; border-bottom: 1px solid var(--rule); }
+    .tot-row:last-child { border-bottom: none; }
+    .tot-row .lbl { color: var(--muted); font-weight: 600; }
+    .tot-row .val { font-weight: 700; font-family: 'Courier New', monospace; color: var(--text); }
+    .tot-row.grand { background: var(--green); border-radius: 4px; margin-top: 0.2rem; }
+    .tot-row.grand .lbl { color: rgba(255,255,255,0.75); font-size: 0.7rem; letter-spacing: 0.07em; text-transform: uppercase; }
+    .tot-row.grand .val { color: #fff; font-size: 1rem; }
+
+    /* ── FOOTER ── */
+    .ch-footer {
+      display: grid; grid-template-columns: 1fr 1fr;
+      padding: 1rem 2rem 0;
+      border-top: 1px solid var(--rule);
+      gap: 1.5rem;
+    }
+    .tnc-box { font-size: 0.74rem; color: var(--muted); line-height: 1.65; }
+    .tnc-title { font-weight: 700; color: var(--text); font-size: 0.76rem; margin-bottom: 0.3rem; text-transform: uppercase; letter-spacing: 0.05em; }
+    .sig-box { text-align: right; }
+    .sig-co { font-size: 0.74rem; font-weight: 700; color: var(--green); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 2.8rem; }
+    .sig-line { border-top: 1.5px solid var(--green); padding-top: 0.35rem; font-size: 0.7rem; color: var(--muted); font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase; }
+
+    /* ── BOTTOM BAND ── */
+    .ch-bottom-band {
+      background: var(--green);
+      margin-top: 1.2rem;
+      padding: 0.7rem 2rem;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .ty-note { font-size: 0.74rem; color: rgba(255,255,255,0.7); font-style: italic; }
+    .download-btn {
+      display: inline-flex; align-items: center; gap: 0.45rem;
+      background: #fff; color: var(--green);
+      padding: 0.5rem 1.3rem; border-radius: 4px;
+      font-weight: 700; font-size: 0.8rem; text-decoration: none;
+      letter-spacing: 0.04em; text-transform: uppercase;
+      transition: opacity 0.15s;
+    }
+    .download-btn:hover { opacity: 0.88; }
+
+    @media print {
+      body { background: white; padding: 0; }
+      .challan { box-shadow: none; border: none; }
+      .download-btn { display: none; }
+    }
+    @media (max-width: 600px) {
+      body { padding: 0.5rem; }
+      .ch-header { grid-template-columns: 1fr; }
+      .meta-band { grid-template-columns: 1fr; }
+      .sub-meta, .bottom-grid, .ch-footer { grid-template-columns: 1fr; }
+      .sub-meta-left, .transport-box { border-right: none; border-bottom: 1px solid var(--rule); }
+    }
+  </style>
+</head>
+<body>
+
+<div class="challan">
+
+  <!-- TOP HEADER -->
+  <div class="ch-header">
+    <div class="logo-box">
+      <svg width="96" height="56" viewBox="0 0 96 56" xmlns="http://www.w3.org/2000/svg">
+        <!-- Hexagon shield in green -->
+        <polygon points="24,3 37,3 44,15.5 37,28 24,28 17,15.5" fill="#2e7d32"/>
+        <polygon points="24,6 36,6 42,15.5 36,25 24,25 18,15.5" fill="none" stroke="#81c784" stroke-width="1.2"/>
+        <!-- W glyph -->
+        <text x="30.5" y="21" font-family="Georgia,serif" font-weight="900" font-size="13" fill="#ffffff" text-anchor="middle">W</text>
+        <!-- Accent dot -->
+        <circle cx="30.5" cy="32" r="2.3" fill="#c8960c"/>
+        <!-- WSM text -->
+        <text x="51" y="20" font-family="'Playfair Display',serif" font-weight="900" font-size="16" fill="#2e7d32" letter-spacing="0.5">WSM</text>
+        <!-- service label -->
+        <text x="51" y="30" font-family="'Source Sans 3',sans-serif" font-weight="700" font-size="7.5" fill="#5a726a" letter-spacing="3">SERVICE</text>
+        <!-- green rule -->
+        <rect x="51" y="33.5" width="42" height="1.8" rx="1" fill="#43a047"/>
+      </svg>
+    </div>
+
+    <div class="header-right">
+      <div class="ch-title">Delivery Challan</div>
+      <div class="ch-number">Challan # &nbsp;<span>{{ document_number }}</span></div>
+    </div>
+  </div>
+
+  <!-- COMPANY STRIP -->
+  <div class="company-strip">
+    <div>
+      <div class="co-name">WSMservice</div>
+      <div class="co-detail">
+        Plot No. X, Industrial Area, Your City<br>
+        State — 000000, India<br>
+        <strong>GST:</strong> 27XXXXX0000X0XX &nbsp;|&nbsp; <strong>Ph:</strong> +91 99999 99909
+      </div>
+    </div>
+  </div>
+
+  <!-- GREEN META BAND -->
+  <div class="meta-band">
+    <div class="meta-cell">
+      <div class="meta-key">Challan No.</div>
+      <div class="meta-val">{{ document_number }}</div>
+    </div>
+    <div class="meta-cell">
+      <div class="meta-key">Challan Date</div>
+      <div class="meta-val">{{ current_date }}</div>
+    </div>
+    <div class="meta-cell">
+      <div class="meta-key">Challan Type</div>
+      <div class="meta-val">Delivery</div>
+    </div>
+  </div>
+
+  <!-- BILL TO + CHALLAN META -->
+  <div class="sub-meta">
+    <div class="sub-meta-left">
+      <div class="sm-title">Bill To</div>
+      <div class="sm-row name-row">
+        <span class="val">{{ customer_name }}</span>
+      </div>
+      <div class="sm-row">
+        <span class="lbl">Place of Supply</span>
+        <span class="val">—</span>
+      </div>
+    </div>
+    <div class="sub-meta-right">
+      <div class="sm-title">Challan Details</div>
+      <div class="sm-row">
+        <span class="lbl">Challan Date</span>
+        <span class="val">{{ current_date }}</span>
+      </div>
+      <div class="sm-row">
+        <span class="lbl">Transporter</span>
+        <span class="val">{{ transporter }}</span>
+      </div>
+      <div class="sm-row">
+        <span class="lbl">Vehicle No.</span>
+        <span class="val">{{ vehicle_no }}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ITEMS TABLE -->
+  <div class="table-wrap">
+    <table class="items-table">
+      <thead>
+        <tr>
+          <th style="width:36px">SR</th>
+          <th>SKU / Description</th>
+          <th class="right">Qty</th>
+          <th class="right">Rate</th>
+          <th class="right">Amount</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="center" style="color:var(--muted);font-size:0.76rem">1</td>
+          <td><span class="sku-chip">{{ sku }}</span></td>
+          <td class="right">{{ quantity }}</td>
+          <td class="right">—</td>
+          <td class="right">—</td>
+        </tr>
+      </tbody>
+      <tfoot>
+        <tr>
+          <td colspan="2" style="text-align:right; font-size:0.72rem; letter-spacing:0.06em; text-transform:uppercase">Total</td>
+          <td class="right">{{ quantity }}</td>
+          <td class="right">—</td>
+          <td class="right">—</td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+
+  <!-- TRANSPORT + TOTALS -->
+  <div class="bottom-grid">
+    <div class="transport-box">
+      <div class="box-title">Transport Details</div>
+      <div class="tr-row">
+        <span class="lbl">Transporter</span>
+        <span class="val">{{ transporter }}</span>
+      </div>
+      <div class="tr-row">
+        <span class="lbl">Vehicle No.</span>
+        <span class="val">{{ vehicle_no }}</span>
+      </div>
+      <div class="tr-row">
+        <span class="lbl">Mode</span>
+        <span class="val">Road</span>
+      </div>
+    </div>
+
+    <div class="totals-box">
+      <div class="box-title">Summary</div>
+      <div class="tot-row">
+        <span class="lbl">Sub Total</span>
+        <span class="val">—</span>
+      </div>
+      <div class="tot-row">
+        <span class="lbl">Tax</span>
+        <span class="val">—</span>
+      </div>
+      <div class="tot-row grand">
+        <span class="lbl">Grand Total</span>
+        <span class="val">₹ —</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- SIGNATURE & T&C -->
+  <div class="ch-footer">
+    <div class="tnc-box">
+      <div class="tnc-title">Terms &amp; Conditions</div>
+      Subject to Maharashtra Jurisdiction.<br>
+      Our Responsibility Ceases as soon as goods leave our Premises.<br>
+      Goods once sold will not be taken back.
+    </div>
+    <div class="sig-box">
+      <div class="sig-co">For WSMservice</div>
+      <div class="sig-line">Authorized Signatory</div>
+    </div>
+  </div>
+
+  <!-- BOTTOM BAND -->
+  <div class="ch-bottom-band">
+    <span class="ty-note">Thank you for your business!</span>
+    <a href="/download_pdf/challan/{{ document_number }}" class="download-btn">
+      ⬇ Download PDF
+    </a>
+  </div>
+
+</div>
+</body>
+</html>

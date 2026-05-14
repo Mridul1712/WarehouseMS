@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Tax Invoice — {{ document_number }}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Source+Sans+3:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --navy:   #0f2044;
+      --blue:   #1a3a6e;
+      --mid:    #2b5fb3;
+      --accent: #c8960c;
+      --light:  #e8eff8;
+      --rule:   #ccd6e8;
+      --text:   #1a1a2e;
+      --muted:  #5a6a82;
+      --white:  #ffffff;
+      --head:   'Playfair Display', serif;
+      --body:   'Source Sans 3', sans-serif;
+    }
+
+    body {
+      background: #d0d8e4;
+      font-family: var(--body);
+      color: var(--text);
+      padding: 2rem;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .invoice {
+      background: var(--white);
+      width: 100%;
+      max-width: 820px;
+      box-shadow: 0 8px 40px rgba(15,32,68,0.18);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    /* HEADER */
+    .inv-header {
+      background: var(--navy);
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: stretch;
+    }
+    .inv-header-left {
+      padding: 1.6rem 2rem;
+      border-right: 1px solid rgba(255,255,255,0.1);
+    }
+    .company-name {
+      font-family: var(--head);
+      font-size: 1.7rem;
+      font-weight: 900;
+      color: var(--white);
+      letter-spacing: 0.01em;
+      line-height: 1.1;
+      margin-bottom: 0.35rem;
+    }
+    .company-tagline {
+      background: var(--mid);
+      color: #b8d0f8;
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      padding: 0.25rem 0.75rem;
+      display: inline-block;
+      margin-bottom: 0.9rem;
+      border-radius: 2px;
+    }
+    .company-address {
+      font-size: 0.78rem;
+      color: #8fa8cc;
+      line-height: 1.65;
+    }
+    .company-contact {
+      margin-top: 0.55rem;
+      font-size: 0.78rem;
+      color: #8fa8cc;
+      display: flex; gap: 1.4rem; flex-wrap: wrap;
+    }
+    .company-contact span { display: flex; align-items: center; gap: 0.3rem; }
+
+    .inv-header-right {
+      padding: 1.6rem 2rem;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      justify-content: space-between;
+      min-width: 210px;
+      gap: 1rem;
+    }
+    .logo-box {
+      background: var(--white);
+      border-radius: 8px;
+      padding: 0.55rem 0.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .inv-title-block { text-align: right; }
+    .inv-title {
+      font-family: var(--head);
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+    .original-label {
+      margin-top: 0.35rem;
+      font-size: 0.64rem;
+      color: #6a8ab0;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      border: 1px solid #3a5a8a;
+      padding: 0.15rem 0.5rem;
+      border-radius: 2px;
+      display: inline-block;
+    }
+
+    /* META ROW */
+    .inv-meta {
+      background: var(--light);
+      border-bottom: 2px solid var(--mid);
+      padding: 0.7rem 2rem;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .meta-item {
+      padding: 0.3rem 1.5rem 0.3rem 0;
+      margin-right: 1.5rem;
+      border-right: 1px solid var(--rule);
+      flex-shrink: 0;
+    }
+    .meta-item:last-child { border-right: none; margin-right: 0; }
+    .meta-key { font-size: 0.64rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.15rem; }
+    .meta-val { font-size: 0.9rem; font-weight: 700; color: var(--navy); }
+
+    /* BODY */
+    .inv-body { padding: 1.8rem 2rem; }
+
+    .section-title {
+      font-size: 0.64rem; font-weight: 700; letter-spacing: 0.12em;
+      text-transform: uppercase; color: var(--mid);
+      border-bottom: 1px solid var(--rule);
+      padding-bottom: 0.4rem; margin-bottom: 0.9rem;
+      display: flex; align-items: center; gap: 0.5rem;
+    }
+    .section-title::before { content: ''; display: block; width: 3px; height: 12px; background: var(--mid); border-radius: 2px; }
+
+    .customer-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.8rem; }
+    .info-label { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.2rem; }
+    .info-val { font-size: 0.92rem; font-weight: 600; color: var(--text); }
+
+    /* Items table */
+    .items-table { width: 100%; border-collapse: collapse; margin-bottom: 1.5rem; font-size: 0.85rem; }
+    .items-table thead tr { background: var(--navy); color: var(--white); }
+    .items-table thead th { padding: 0.65rem 0.9rem; font-size: 0.67rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; text-align: left; }
+    .items-table thead th:last-child,
+    .items-table thead th:nth-child(3),
+    .items-table thead th:nth-child(4) { text-align: right; }
+    .items-table tbody tr { border-bottom: 1px solid var(--rule); }
+    .items-table tbody tr:nth-child(even) { background: #f5f8fd; }
+    .items-table tbody td { padding: 0.75rem 0.9rem; color: var(--text); vertical-align: middle; }
+    .items-table tbody td:last-child,
+    .items-table tbody td:nth-child(3),
+    .items-table tbody td:nth-child(4) { text-align: right; }
+
+    .sku-chip {
+      display: inline-block;
+      background: var(--light); border: 1px solid var(--rule);
+      border-radius: 3px; padding: 0.1rem 0.5rem;
+      font-size: 0.78rem; font-weight: 700; color: var(--blue);
+      font-family: 'Courier New', monospace;
+    }
+    .gst-badge {
+      background: rgba(200,150,12,0.12); color: var(--accent);
+      border: 1px solid rgba(200,150,12,0.3);
+      border-radius: 3px; padding: 0.15rem 0.5rem;
+      font-size: 0.72rem; font-weight: 700;
+    }
+
+    .bottom-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 1.5rem; }
+
+    .transport-box { background: var(--light); border: 1px solid var(--rule); border-radius: 6px; padding: 1rem 1.2rem; }
+    .transport-row { display: flex; justify-content: space-between; align-items: baseline; padding: 0.3rem 0; border-bottom: 1px dashed var(--rule); font-size: 0.85rem; }
+    .transport-row:last-child { border-bottom: none; }
+    .transport-row .lbl { color: var(--muted); font-size: 0.74rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }
+    .transport-row .val { font-weight: 700; color: var(--navy); }
+
+    .totals-box { background: var(--light); border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; }
+    .total-row { display: flex; justify-content: space-between; align-items: center; padding: 0.45rem 1rem; border-bottom: 1px solid var(--rule); font-size: 0.85rem; }
+    .total-row:last-child { border-bottom: none; }
+    .total-row .lbl { color: var(--muted); font-weight: 600; }
+    .total-row .val { font-weight: 700; color: var(--navy); font-family: 'Courier New', monospace; }
+    .total-row.grand { background: var(--navy); }
+    .total-row.grand .lbl { color: #8fa8cc; font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; }
+    .total-row.grand .val { color: var(--accent); font-size: 1.1rem; }
+
+    .words-band {
+      background: var(--light); border: 1px solid var(--rule);
+      border-radius: 4px; padding: 0.55rem 1rem;
+      font-size: 0.78rem; color: var(--muted);
+      margin-bottom: 1.5rem;
+      display: flex; align-items: center; gap: 0.4rem;
+    }
+    .words-band strong { color: var(--navy); font-weight: 700; }
+
+    .inv-footer { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--rule); }
+    .tnc-box { font-size: 0.75rem; color: var(--muted); line-height: 1.65; }
+    .tnc-title { font-weight: 700; color: var(--navy); font-size: 0.78rem; margin-bottom: 0.4rem; text-transform: uppercase; letter-spacing: 0.06em; }
+    .sig-box { text-align: right; }
+    .sig-company { font-size: 0.75rem; font-weight: 700; color: var(--navy); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 2.8rem; }
+    .sig-line { border-top: 1.5px solid var(--navy); padding-top: 0.4rem; font-size: 0.72rem; color: var(--muted); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
+
+    .inv-bottom-band {
+      background: var(--navy);
+      padding: 0.75rem 2rem;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .download-btn {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      background: var(--accent); color: var(--navy);
+      padding: 0.55rem 1.4rem; border-radius: 4px;
+      font-weight: 700; font-size: 0.82rem; text-decoration: none;
+      letter-spacing: 0.04em; text-transform: uppercase;
+      transition: opacity 0.15s;
+    }
+    .download-btn:hover { opacity: 0.88; }
+    .thank-you { font-size: 0.75rem; color: #8fa8cc; font-style: italic; }
+
+    @media print {
+      body { background: white; padding: 0; }
+      .invoice { box-shadow: none; }
+      .download-btn { display: none; }
+    }
+    @media (max-width: 600px) {
+      body { padding: 0.5rem; }
+      .inv-header { grid-template-columns: 1fr; }
+      .inv-header-right { border-top: 1px solid rgba(255,255,255,0.1); flex-direction: row; align-items: center; padding: 1rem 1.5rem; }
+      .customer-grid, .bottom-grid, .inv-footer { grid-template-columns: 1fr; }
+      .inv-body { padding: 1.2rem; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="invoice">
+
+  <!-- HEADER -->
+  <div class="inv-header">
+    <div class="inv-header-left">
+      <div class="company-name">WSMservice</div>
+      <div class="company-tagline">Warehouse &amp; Supply Management Services</div>
+      <div class="company-address">
+        Plot No. X, Industrial Area, Your City, State — 000000
+      </div>
+      <div class="company-contact">
+        <span>📞 +91 99999 99909</span>
+        <span>🌐 www.wsmservice.com</span>
+        <span>✉ info@wsmservice.com</span>
+      </div>
+    </div>
+
+    <div class="inv-header-right">
+      <!-- SVG Logo -->
+      <div class="logo-box">
+        <svg width="92" height="54" viewBox="0 0 92 54" xmlns="http://www.w3.org/2000/svg">
+          <!-- Hexagon shield -->
+          <polygon points="22,4 34,4 40,15 34,26 22,26 16,15" fill="#0f2044"/>
+          <polygon points="22,6.5 33,6.5 38.5,15 33,23.5 22,23.5 16.5,15" fill="none" stroke="#2b5fb3" stroke-width="1.2"/>
+          <!-- W glyph in hex -->
+          <text x="28" y="20" font-family="Georgia,serif" font-weight="900" font-size="13" fill="#e8eff8" text-anchor="middle">W</text>
+          <!-- Gold accent dot under hex -->
+          <circle cx="28" cy="30" r="2.2" fill="#c8960c"/>
+          <!-- WSM letters -->
+          <text x="48" y="19" font-family="'Playfair Display',serif" font-weight="900" font-size="16" fill="#ffffff" letter-spacing="0.5">WSM</text>
+          <!-- service label -->
+          <text x="48" y="30" font-family="'Source Sans 3',sans-serif" font-weight="700" font-size="7.5" fill="#8fa8cc" letter-spacing="3">SERVICE</text>
+          <!-- gold rule -->
+          <rect x="48" y="33.5" width="42" height="1.8" rx="1" fill="#c8960c"/>
+        </svg>
+      </div>
+
+      <div class="inv-title-block">
+        <div class="inv-title">Tax Invoice</div>
+        <div class="original-label">Original for Recipient</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- META ROW -->
+  <div class="inv-meta">
+    <div class="meta-item">
+      <div class="meta-key">Invoice No.</div>
+      <div class="meta-val">{{ document_number }}</div>
+    </div>
+    <div class="meta-item">
+      <div class="meta-key">Invoice Date</div>
+      <div class="meta-val">{{ current_date }}</div>
+    </div>
+    <div class="meta-item">
+      <div class="meta-key">GST No.</div>
+      <div class="meta-val">27XXXXX0000X0XX</div>
+    </div>
+    <div class="meta-item">
+      <div class="meta-key">Place of Supply</div>
+      <div class="meta-val">Maharashtra (27)</div>
+    </div>
+  </div>
+
+  <!-- BODY -->
+  <div class="inv-body">
+
+    <div class="section-title">Bill To</div>
+    <div class="customer-grid">
+      <div>
+        <div class="info-label">Customer Name</div>
+        <div class="info-val">{{ customer_name }}</div>
+      </div>
+      <div>
+        <div class="info-label">Customer GST No.</div>
+        <div class="info-val">—</div>
+      </div>
+    </div>
+
+    <div class="section-title">Items</div>
+    <table class="items-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>SKU / Description</th>
+          <th>Qty</th>
+          <th>Rate</th>
+          <th>GST</th>
+          <th>Amount</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td style="color:var(--muted);font-size:0.78rem">1</td>
+          <td><span class="sku-chip">{{ sku }}</span></td>
+          <td>{{ quantity }}</td>
+          <td>—</td>
+          <td><span class="gst-badge">18%</span></td>
+          <td>—</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="bottom-grid">
+      <div>
+        <div class="section-title">Transport Details</div>
+        <div class="transport-box">
+          <div class="transport-row">
+            <span class="lbl">Transporter</span>
+            <span class="val">{{ transporter }}</span>
+          </div>
+          <div class="transport-row">
+            <span class="lbl">Vehicle No.</span>
+            <span class="val">{{ vehicle_no }}</span>
+          </div>
+          <div class="transport-row">
+            <span class="lbl">Mode</span>
+            <span class="val">Road</span>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="section-title">Summary</div>
+        <div class="totals-box">
+          <div class="total-row">
+            <span class="lbl">Taxable Amount</span>
+            <span class="val">—</span>
+          </div>
+          <div class="total-row">
+            <span class="lbl">CGST (9%)</span>
+            <span class="val">—</span>
+          </div>
+          <div class="total-row">
+            <span class="lbl">SGST (9%)</span>
+            <span class="val">—</span>
+          </div>
+          <div class="total-row grand">
+            <span class="lbl">Total Invoice Amount</span>
+            <span class="val">₹ —</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="words-band">
+      <strong>Amount in Words:</strong>&nbsp;— ONLY
+    </div>
+
+    <div class="inv-footer">
+      <div class="tnc-box">
+        <div class="tnc-title">Terms &amp; Conditions</div>
+        Subject to Maharashtra Jurisdiction.<br>
+        Our Responsibility Ceases as soon as goods leave our Premises.<br>
+        Goods once sold will not be taken back.
+      </div>
+      <div class="sig-box">
+        <div class="sig-company">For WSMservice</div>
+        <div class="sig-line">Authorized Signatory</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- FOOTER BAND -->
+  <div class="inv-bottom-band">
+    <span class="thank-you">Thank you for your business!</span>
+    <a href="/download_pdf/invoice/{{ document_number }}" class="download-btn">
+      ⬇ Download PDF
+    </a>
+  </div>
+
+</div>
+</body>
+</html>

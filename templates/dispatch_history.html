@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Dispatch History</title>
+</head>
+<body>
+
+<h1>Dispatch History</h1>
+
+<table border="1" width="100%">
+
+<tr>
+
+    <th>ID</th>
+
+    <th>Type</th>
+
+    <th>Document No</th>
+
+    <th>Customer</th>
+
+    <th>SKU</th>
+
+    <th>Quantity</th>
+
+    <th>Date</th>
+
+</tr>
+
+{% for record in records %}
+
+<tr>
+
+    <td>{{ record[0] }}</td>
+
+    <td>{{ record[1] }}</td>
+
+    <td>{{ record[2] }}</td>
+
+    <td>{{ record[3] }}</td>
+
+    <td>{{ record[4] }}</td>
+
+    <td>{{ record[5] }}</td>
+
+    <td>{{ record[8] }}</td>
+
+</tr>
+
+{% endfor %}
+
+</table>
+
+</body>
+</html>

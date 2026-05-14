@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>NRGP</title>
+</head>
+<body>
+
+<h1 align="center">NON RETURNABLE GATE PASS</h1>
+
+<h3>NRGP Number: {{ document_number }}</h3>
+
+<h3>Date: {{ current_date }}</h3>
+
+<hr>
+
+<p>Customer Name: {{ customer_name }}</p>
+
+<p>SKU: {{ sku }}</p>
+
+<p>Quantity: {{ quantity }}</p>
+
+<p>Vehicle Number: {{ vehicle_no }}</p>
+
+<br><br>
+
+<h3>Goods Not Expected To Return</h3>
+
+<br><br>
+
+<a href="/download_pdf/nrgp/{{ document_number }}">
+
+    Download PDF
+
+</a>
+
+</body>
+</html>
